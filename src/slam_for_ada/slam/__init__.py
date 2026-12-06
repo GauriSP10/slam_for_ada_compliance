@@ -1,8 +1,7 @@
 """Level 3: SLAM compliance map.
 
 RTAB-Map builds the map and trajectory from the same bags Level 2 measured on; this package prepares its input
-(``ros2_bag``), reads its output back (``trajectory``, ``maps``), places every Level 2 feature in the map frame
-(``place``), draws the compliance map (``render``) and checks it (``validate``).
+(``ros2_bag``), reads its output back (``trajectory``, ``maps``),
 
 SLAM side (map + trajectory)
 ----------------------------
