@@ -19,3 +19,6 @@ docs/*.pdf
 
 # Build artefacts
 *.egg-info/
+
+# Level 3: generated ROS 2 bags and RTAB-Map recordings
+data/slam/
