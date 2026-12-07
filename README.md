@@ -64,7 +64,7 @@ The script publishes the camera transforms, starts RTAB-Map in stereo mode, play
 
 3. Use the output (map side):
 
-python
+```python
 from slam_for_ada.slam.trajectory import Trajectory, densify
 from slam_for_ada.slam.maps import OccupancyGrid, load_cloud
 
@@ -75,5 +75,6 @@ T_map_base = traj.pose_at(t_ns)                                    # 4x4 pose at
 cloud = load_cloud("data/slam/rtabmap_out")                        # (N, 3) map point cloud
 grid = OccupancyGrid.from_bag("data/slam/rtabmap_out")             # 2D occupancy grid
 # cam0 -> map:  T_map_base @ T_base_cam0, with T_base_cam0 from data/slam/frames.json
+```
 
 Frames: map is z-up with the floor at z = 0; base_link sits on the floor under cam0; Level 2 measures in cam0. Details in the docstrings of src/slam_for_ada/slam/__init__.py and frames.py.
