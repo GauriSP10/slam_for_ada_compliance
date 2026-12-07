@@ -42,20 +42,38 @@ src/slam_for_ada/
 tests/                 one test file per module
 ```
 
-Level 3 (SLAM map) is out of scope here.
+Level 3: SLAM map
 
-## Run
+RTAB-Map builds a map and camera path from the same bags Level 2 measures on, so each Level 2 result can be placed on the map. Two parts: the SLAM side (below, done) produces the map and trajectory; the map side (placing features, the compliance map figure, validation) uses them.
 
-```
-pip install -e .                                  # once, so scripts and tests find the package
-python scripts/extract_frames.py                  # read the bags once -> data/cache (about 4 minutes)
-python scripts/run_level2.py                      # measure, score, write outputs/level2_results.csv
-python scripts/make_overlays.py                   # annotated frames and outputs/demo_hallway.mp4
-python scripts/run_level2.py --stereo hybrid      # learned + classical matcher (best heights)
-python scripts/run_level2.py --auto               # height features from detection masks (one click per feature)
-pytest                                            # 86 unit tests
-ruff check src scripts tests && ruff format --check src scripts tests
-pyright                                           # type check
-```
+1. Build RTAB-Map's input (any OS, repo venv, after extract_frames.py):
 
-Features are located by hand in `data/annotations/rois.yaml` (view frames with `scripts/annotate_view.py`).
+python scripts/make_slam_bag.py                   # rectified cam0 + cam2 stereo -> data/slam/isec4_stereo (ROS 2 bag, ~4 GB)
+python scripts/make_slam_bag.py --stride 2        # every 2nd frame (10 Hz, ~2 GB)
+python scripts/make_slam_bag.py --right-cam 4     # wider 0.66 m baseline pair instead of 0.33 m
+
+It also writes data/slam/frames.json (the camera-to-floor transform RTAB-Map and the map side must share) and data/slam/run_rtabmap.sh. data/slam/ is git-ignored; share it by Drive or USB.
+
+2. Run RTAB-Map (Ubuntu 24.04 + ROS 2 Jazzy; WSL2 works on Windows), from the repo root:
+
+sudo apt install ros-jazzy-rtabmap-ros
+source /opt/ros/jazzy/setup.bash
+bash data/slam/run_rtabmap.sh
+
+The script publishes the camera transforms, starts RTAB-Map in stereo mode, plays the bag, and records the result to data/slam/rtabmap_out. When playback ends, wait for the last loop closure in rtabmap_viz, then Ctrl-C the recorder. Sanity check: the route should close into a loop and stay level (one floor).
+
+3. Use the output (map side):
+
+python
+from slam_for_ada.slam.trajectory import Trajectory, densify
+from slam_for_ada.slam.maps import OccupancyGrid, load_cloud
+
+path = Trajectory.from_ros2_path("data/slam/rtabmap_out")          # optimized path (/rtabmap/mapPath)
+odom = Trajectory.from_ros2_odometry("data/slam/rtabmap_out")      # 20 Hz odometry (/rtabmap/odom)
+traj = densify(path, odom)                                         # optimized path at odometry rate
+T_map_base = traj.pose_at(t_ns)                                    # 4x4 pose at a Level 2 keyframe time (None if unknown)
+cloud = load_cloud("data/slam/rtabmap_out")                        # (N, 3) map point cloud
+grid = OccupancyGrid.from_bag("data/slam/rtabmap_out")             # 2D occupancy grid
+# cam0 -> map:  T_map_base @ T_base_cam0, with T_base_cam0 from data/slam/frames.json
+
+Frames: map is z-up with the floor at z = 0; base_link sits on the floor under cam0; Level 2 measures in cam0. Details in the docstrings of src/slam_for_ada/slam/__init__.py and frames.py.
