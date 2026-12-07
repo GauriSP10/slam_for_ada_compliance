@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import streamlit as st
-import yaml
 from checks import label, limit_text
 
 from slam_for_ada.ada.rules import load_rules
@@ -13,7 +12,6 @@ from slam_for_ada.config import load_config
 
 LOGO = Path(__file__).resolve().parent / "assets" / "northeastern_logo.png"
 COURSE = "EECE5554, Robotics Sensing & Navigation"
-CONTACTS = Path(__file__).resolve().parent / "contacts.yaml"  # optional "name: email" pairs, kept out of git
 PROFESSOR = ""  # shown in the side panel once filled in
 TEAM = ["Gauri Prabhakar", "Rukmini Menon", "Kwadwo Yeboah-Asare", "Obaid Uddin Syed"]
 PIPELINE = ["Five cameras", "Stereo depth", "Find the floor", "Measure", "ADA verdict"]
@@ -68,8 +66,11 @@ def about() -> None:
 
 
 def _name_tags(names: list[str]) -> str:
-    """Red tags, each linking to that person's email when the local contacts file lists one."""
-    emails = yaml.safe_load(CONTACTS.read_text(encoding="utf-8")) if CONTACTS.exists() else {}
+    """Red tags, each linking to that person's email when the private secrets list one (kept out of git)."""
+    try:
+        emails = st.secrets["contacts"]
+    except (FileNotFoundError, KeyError):
+        emails = {}
     tags = (f":red-badge[{name}]" if name not in emails else f"[:red-badge[{name}]](mailto:{emails[name]})" for name in names)
     return " ".join(tags)
 
@@ -87,8 +88,8 @@ def sidebar() -> None:
             st.markdown(f"**Professor:** {PROFESSOR}")
         with st.container(border=True):
             st.caption("TEAM")
-            for row in (TEAM[:2], TEAM[2:]):  # two names per line
-                st.markdown(_name_tags(row))
+            for name in TEAM:
+                st.markdown(_name_tags([name]))
         with st.container(border=True):
             st.caption("STANDARD")
             st.markdown(f"[2010 ADA Standards for Accessible Design]({ADA_2010})")
@@ -117,6 +118,7 @@ PAGE_CSS = """
 [class*="st-key-panel"]{background:#1A202B}
 [class*="st-key-panel"] [data-testid="stCaptionContainer"] p{text-wrap:balance}
 [class*="st-key-tile"]{min-height:13.7rem}
+[class*="st-key-tile"] h2{white-space:nowrap;font-size:clamp(1.5rem,2.3vw,2.2rem)}
 [class*="st-key-tile"] [data-testid="stElementContainer"]:nth-child(2) [data-testid="stCaptionContainer"]{min-height:5.5rem}
 </style>
 """

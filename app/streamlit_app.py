@@ -21,7 +21,7 @@ from checks import label, run_checks
 
 from slam_for_ada.config import load_config
 
-ICON = {"pass": "✓", "info": "✓", "fail": "✕", "borderline": "?", "no_rule": "–", "unmeasured": "–"}
+ICON = {"pass": "", "info": "", "fail": "✕", "borderline": "?", "no_rule": "–", "unmeasured": "–"}
 TAG = {"pass": "PASS", "fail": "FAIL", "borderline": "NEEDS REVIEW", "no_rule": "NO RULE", "unmeasured": "NOT MEASURED"}
 
 # The vertical checklist with its dotted connector has no native Streamlit equivalent, hence this small stylesheet.
@@ -42,6 +42,9 @@ CHECKLIST_CSS = """
 .ada .done .dot{border:0}
 .ada .pass .dot,.ada .info .dot{background:#1f8a4c}.ada .fail .dot{background:#c43d3d}.ada .borderline .dot{background:#b97800}
 .ada .no_rule .dot,.ada .unmeasured .dot{background:#78848c}
+/* the tick is drawn, not typed, so it looks the same in every browser */
+.ada .pass .dot::after,.ada .info .dot::after{content:"";width:8px;height:16px;border:solid #fff;border-width:0 3.5px 3.5px 0;
+  border-radius:2px;transform:translateY(-2px) rotate(45deg)}
 .ada .title{font-weight:600;padding-top:6px}
 .ada .waiting .title{opacity:.55;font-weight:400}
 .ada .tag{font-size:.7rem;font-weight:700;border:1.5px solid currentColor;border-radius:999px;padding:0 8px;margin-left:10px}
