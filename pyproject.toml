@@ -19,6 +19,7 @@ dependencies = [
 # Tier 2 (GPU). torch needs a CUDA build: uv pip install torch --index-url https://download.pytorch.org/whl/cu128
 ml = ["torch", "transformers", "onnxruntime-gpu==1.22.0", "ultralytics"]
 dev = ["pytest", "ruff", "pyright"]
+ui = ["streamlit>=1.57", "streamlit-image-coordinates"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

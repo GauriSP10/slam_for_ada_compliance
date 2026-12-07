@@ -78,3 +78,25 @@ grid = OccupancyGrid.from_bag("data/slam/rtabmap_out")             # 2D occupanc
 ```
 
 Frames: map is z-up with the floor at z = 0; base_link sits on the floor under cam0; Level 2 measures in cam0. Details in the docstrings of src/slam_for_ada/slam/__init__.py and frames.py.
+
+## Web app
+
+> Student course project. Results may be wrong; this is not a legal ADA inspection or professional advice.
+
+```
+uv pip install --python .venv/Scripts/python.exe -e . "streamlit==1.68.0" "streamlit-image-coordinates==0.4.1"
+.venv/Scripts/python.exe -m streamlit run app/streamlit_app.py --server.port 8765
+```
+
+Six views. A few ISEC frames ship in `app/sample_data/` (people blurred), so the app runs without the recordings.
+Frames are from NUFR-M3F: Kaveti et al., "Challenges of Indoor SLAM", IEEE CASE 2023, doi:10.1109/CASE56687.2023.10260618.
+
+- **Compliance check**: runs the ADA checks live, as a checklist with a summary.
+- **Measure your own**: click to measure on an ISEC sample (four camera pairs fused) or an uploaded rectified stereo pair (one pair, experimental).
+  Results on other cameras are unvalidated.
+- **See inside**: five cameras, rectification, depth, floor and height map for a frame.
+- **Break calibration**: add calibration errors and watch measured heights and verdicts change.
+- **Pass or fail lab**: sliders showing how value, uncertainty and limits give a verdict.
+- **About**: the ISEC building and the ADA limits being checked.
+
+The side panel shows `app/assets/northeastern_logo.png` if present.

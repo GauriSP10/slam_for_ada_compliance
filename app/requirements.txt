@@ -1,0 +1,8 @@
+# Web app only (used by the hosted deployment). The full pipeline uses ../requirements.txt.
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pyyaml==6.0.4
+rosbags==0.11.10
+matplotlib==3.11.2
+streamlit==1.68.0
+streamlit-image-coordinates==0.4.1
